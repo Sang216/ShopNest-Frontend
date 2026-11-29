@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #faf8f2; color: #233b31; font: 1rem/1.5 "DM Sans", system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #995000; outline-offset: 4px; }
+.skip { position: absolute; left: 1rem; top: -5rem; background: white; padding: .7rem; z-index: 1; }
+.skip:focus { top: .5rem; }
+.frame { width: min(76rem, 90%); margin: auto; }
+header { border-bottom: 1px solid #c7cbbd; }
+.bar, nav { display: flex; align-items: center; }
+.bar { justify-content: space-between; min-height: 5rem; }
+.brand, h1, h2 { font-family: "Baskervville", Georgia, serif; }
+.brand { font-size: 2rem; font-weight: bold; letter-spacing: -.06em; text-decoration: none; }
+nav { gap: clamp(1rem, 3vw, 2.5rem); }
+nav a { padding: .65rem .15rem; text-decoration: none; }
+nav a.active, nav a:hover { text-decoration: underline; text-underline-offset: .45rem; }
+main { padding-block: clamp(2rem, 6vw, 5rem); }
+h1 { font-weight: 500; font-size: clamp(3rem, 7vw, 6rem); line-height: 1.05; margin: 0; letter-spacing: -.055em; }
+.intro { margin: .75rem 0 2rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+.swatch { display: grid; place-items: center; aspect-ratio: 4 / 3; }
+.object { display: block; position: relative; }
+.mug { width: 5.8rem; height: 4.5rem; border-radius: .35rem .35rem 1.8rem 1.8rem; background: linear-gradient(100deg,#ab6045,#cc8966); }
+.mug::after { content: ''; position: absolute; left: 100%; top: .4rem; width: 1.4rem; height: 2rem; border: .52rem solid #bb7454; border-left: 0; border-radius: 0 55% 55% 0; }
+.book { width: 5rem; height: 7rem; background: #55674e; border-left: .45rem solid #354732; border-bottom: .22rem solid #efe6cd; border-radius: .2rem; transform: rotate(-10deg); }
+.vase { width: 4.6rem; height: 5rem; border-radius: 44% 44% 30% 30%; background: #aa764e; margin-top: 1.6rem; }
+.vase::before { content: ''; position: absolute; width: 1.8rem; height: 2rem; background: inherit; left: 1.4rem; top: -1.25rem; }
+.category { font-size: .83rem; margin: 1rem 0 .15rem; }
+h2 { margin: 0; font-size: 1.55rem; font-weight: 500; }
+.return { display: inline-block; padding: .6rem 0; }
