@@ -1,27 +1,43 @@
-import { Component } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { catalogActions, catalogFeature } from './catalog.store';
+import { ProductImage } from './product-image';
 
 @Component({
   selector: 'app-catalog',
+  imports: [DecimalPipe, RouterLink, ProductImage],
   template: `
     <h1>Catalog</h1>
-    <p class="intro">Sample products for this storefront preview.</p>
-    <ul class="grid">
-      @for (product of products; track product.name) {
-        <li>
-          <div class="swatch" [style.background]="product.color" aria-hidden="true">
-            <span class="object" [class]="product.shape"></span>
-          </div>
-          <p class="category">{{ product.category }}</p>
-          <h2>{{ product.name }}</h2>
-        </li>
+    @switch (status()) {
+      @case ('loading') { <p role="status">Loading products…</p> }
+      @case ('error') {
+        <p role="alert">The catalog couldn’t be loaded.</p>
+        <button type="button" (click)="load()">Retry</button>
       }
-    </ul>
+      @case ('ready') {
+        @if (products().length) {
+          <ul class="grid">
+            @for (product of products(); track product.id) {
+              <li>
+                <app-product-image [url]="product.imageUrl" />
+                <p class="category">{{ product.category?.name }}</p>
+                <h2><a [routerLink]="['/products', product.id]">{{ product.name }}</a></h2>
+                <p>{{ (product.price | number:'1.2-2') ?? 'Price unavailable' }}</p>
+              </li>
+            }
+          </ul>
+        } @else { <p>No products are available yet.</p> }
+      }
+    }
   `,
 })
-export class Catalog {
-  protected readonly products = [
-    { name: 'Stoneware mug', category: 'Kitchen', color: '#e9d6c6', shape: 'mug' },
-    { name: 'Linen notebook', category: 'Stationery', color: '#d8dfcf', shape: 'book' },
-    { name: 'Bud vase', category: 'Home', color: '#e7dccc', shape: 'vase' },
-  ];
+export class Catalog implements OnInit {
+  private readonly store = inject(Store);
+  protected readonly products = this.store.selectSignal(catalogFeature.selectProducts);
+  protected readonly status = this.store.selectSignal(catalogFeature.selectListStatus);
+
+  ngOnInit() { this.load(); }
+  protected load() { this.store.dispatch(catalogActions.loadList()); }
 }

@@ -17,13 +17,10 @@ main { padding-block: clamp(2rem, 6vw, 5rem); }
 h1 { font-weight: 500; font-size: clamp(3rem, 7vw, 6rem); line-height: 1.05; margin: 0; letter-spacing: -.055em; }
 .intro { margin: .75rem 0 2rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
-.swatch { display: grid; place-items: center; aspect-ratio: 4 / 3; }
-.object { display: block; position: relative; }
-.mug { width: 5.8rem; height: 4.5rem; border-radius: .35rem .35rem 1.8rem 1.8rem; background: linear-gradient(100deg,#ab6045,#cc8966); }
-.mug::after { content: ''; position: absolute; left: 100%; top: .4rem; width: 1.4rem; height: 2rem; border: .52rem solid #bb7454; border-left: 0; border-radius: 0 55% 55% 0; }
-.book { width: 5rem; height: 7rem; background: #55674e; border-left: .45rem solid #354732; border-bottom: .22rem solid #efe6cd; border-radius: .2rem; transform: rotate(-10deg); }
-.vase { width: 4.6rem; height: 5rem; border-radius: 44% 44% 30% 30%; background: #aa764e; margin-top: 1.6rem; }
-.vase::before { content: ''; position: absolute; width: 1.8rem; height: 2rem; background: inherit; left: 1.4rem; top: -1.25rem; }
 .category { font-size: .83rem; margin: 1rem 0 .15rem; }
 h2 { margin: 0; font-size: 1.55rem; font-weight: 500; }
 .return { display: inline-block; padding: .6rem 0; }
+.grid { margin-top: 2rem; }
+.detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2rem; margin-top: 1rem; }
+.detail h1 { font-size: clamp(2.4rem, 5vw, 4rem); overflow-wrap: anywhere; }
+button { font: inherit; color: white; background: #233b31; padding: .5rem 1rem; border: 0; cursor: pointer; }
