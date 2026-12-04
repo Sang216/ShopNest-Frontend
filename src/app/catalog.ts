@@ -1,3 +1,4 @@
+import { AddToCart } from './add-to-cart';
 import { DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -7,7 +8,7 @@ import { ProductImage } from './product-image';
 
 @Component({
   selector: 'app-catalog',
-  imports: [DecimalPipe, RouterLink, ProductImage],
+  imports: [DecimalPipe, RouterLink, ProductImage, AddToCart],
   template: `
     <h1>Catalog</h1>
     @switch (status()) {
@@ -25,6 +26,7 @@ import { ProductImage } from './product-image';
                 <p class="category">{{ product.category?.name }}</p>
                 <h2><a [routerLink]="['/products', product.id]">{{ product.name }}</a></h2>
                 <p>{{ (product.price | number:'1.2-2') ?? 'Price unavailable' }}</p>
+                <app-add-to-cart [product]="product" />
               </li>
             }
           </ul>

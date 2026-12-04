@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { selectCount } from './cart.store';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
@@ -6,4 +8,6 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
 })
-export class App {}
+export class App {
+  protected readonly count = inject(Store).selectSignal(selectCount);
+}
