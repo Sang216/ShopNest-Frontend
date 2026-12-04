@@ -48,7 +48,7 @@ describe('Shopping cart', () => {
     expect(restored.view.querySelector('nav')?.textContent).toContain('Cart (3)');
     const lines = restored.view.querySelectorAll('li');
     expect(lines.length).toBe(2);
-    expect(lines[0].textContent).toContain('Quantity 2');
+    expect(lines[0].querySelector('input')?.value).toBe('2');
     expect(lines[0].textContent).toContain('Line total 4.70');
     expect(lines[1].textContent).toContain('Line total 0.10');
     expect(restored.view.textContent).toContain('Subtotal 4.80');
@@ -73,5 +73,48 @@ describe('Shopping cart', () => {
     fixture.detectChanges();
     expect(view.textContent).toContain('Subtotal 2.35');
     expect(view.textContent).toContain('Cart (1)');
+  });
+
+  it('validates edits, updates totals and restores the cart after each removal', async () => {
+    localStorage.setItem(cartKey, JSON.stringify({
+      [mug.id]: { name: mug.name, quantity: 2, unitCents: 235 },
+      [bowl.id]: { name: bowl.name, quantity: 1, unitCents: 10 },
+    }));
+    const { fixture, view } = await openStore('/cart');
+    const field = view.querySelector('input')!;
+    function edit(value: string) {
+      field.value = value;
+      field.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    }
+    const saved = localStorage.getItem(cartKey);
+    for (const invalid of ['', '0', '-1', '1.5', 'abc', '9007199254740992']) {
+      edit(invalid);
+      expect(field.value).toBe('2');
+      expect(view.querySelector('[role="alert"]')).toBeTruthy();
+      expect(localStorage.getItem(cartKey)).toBe(saved);
+      expect(view.textContent).toContain('Subtotal 4.80');
+    }
+    edit('3');
+    expect(view.querySelector('[role="alert"]')).toBeNull();
+    expect(view.textContent).toContain('Line total 7.05');
+    expect(view.textContent).toContain('Subtotal 7.15');
+    expect(view.textContent).toContain('Cart (4)');
+    expect(JSON.parse(localStorage.getItem(cartKey)!)[mug.id].quantity).toBe(3);
+    view.querySelector<HTMLButtonElement>('button[aria-label="Remove Mug"]')!.click();
+    fixture.detectChanges();
+    expect(view.textContent).toContain('Cart (1)');
+    TestBed.resetTestingModule();
+    const restored = await openStore('/cart');
+    expect(restored.view.querySelectorAll('li')).toHaveLength(1);
+    expect(restored.view.textContent).toContain('Subtotal 0.10');
+    restored.view.querySelector<HTMLButtonElement>('button[aria-label="Remove Bowl"]')!.click();
+    restored.fixture.detectChanges();
+    expect(restored.view.textContent).toContain('Your cart is empty');
+    TestBed.resetTestingModule();
+    const empty = await openStore('/cart');
+    expect(empty.view.textContent).toContain('Cart (0)');
+    expect(empty.view.textContent).toContain('Your cart is empty');
+    expect(empty.view.querySelector('main a')?.getAttribute('href')).toBe('/');
   });
 });

@@ -12,6 +12,13 @@ interface CartItem {
 type CartItems = Record<string, CartItem>;
 export const cartKey = 'shopnest.cart.v1';
 export const addProduct = createAction('[Cart] Add product', props<{ product: Product }>());
+export const setQuantity = createAction('[Cart] Set quantity', props<{ id: string; quantity: number }>());
+export const removeItem = createAction('[Cart] Remove item', props<{ id: string }>());
+
+export function validQuantity(quantity: number, unitCents: number) {
+  return Number.isSafeInteger(quantity) && quantity > 0 && Number.isSafeInteger(unitCents * quantity);
+}
+
 const restoreCart = createAction('[Cart] Restore', props<{ items: CartItems }>());
 const initialState: { items: CartItems } = { items: {} };
 
@@ -19,11 +26,21 @@ export const cartFeature = createFeature({
   name: 'cart',
   reducer: createReducer(initialState,
     on(restoreCart, (_, { items }) => ({ items })),
+    on(setQuantity, (state, { id, quantity }) => {
+      const item = state.items[id];
+      if (!item || !validQuantity(quantity, item.unitCents)) return state;
+      return { items: { ...state.items, [id]: { ...item, quantity } } };
+    }),
+    on(removeItem, (state, { id }) => {
+      const items = { ...state.items };
+      delete items[id];
+      return { items };
+    }),
     on(addProduct, (state, { product }) => {
       if (product.price === null) return state;
       const unitCents = Math.round(product.price * 100);
       const quantity = (state.items[product.id]?.quantity ?? 0) + 1;
-      if (!Number.isSafeInteger(quantity) || !Number.isSafeInteger(unitCents * quantity)) return state;
+      if (!validQuantity(quantity, unitCents)) return state;
       const item = { name: product.name, unitCents, quantity };
       return { items: { ...state.items, [product.id]: item } };
     }),
@@ -65,7 +82,7 @@ export function initializeCart() {
 }
 
 export const persistCart = createEffect((actions = inject(Actions), store = inject(Store)) =>
-  actions.pipe(ofType(addProduct), withLatestFrom(store.select(cartFeature.selectItems)),
+  actions.pipe(ofType(addProduct, setQuantity, removeItem), withLatestFrom(store.select(cartFeature.selectItems)),
     tap(([, items]) => {
       try { localStorage.setItem(cartKey, JSON.stringify(items)); }
       catch { /* The in-memory cart still works when storage is full or blocked. */ }
