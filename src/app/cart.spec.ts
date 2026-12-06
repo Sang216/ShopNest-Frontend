@@ -34,11 +34,11 @@ describe('Shopping cart', () => {
     const { fixture, router, http, view } = await openStore('/');
     http.expectOne(endpoint).flush([mug, bowl]);
     fixture.detectChanges();
-    view.querySelectorAll('button').forEach(button => button.click());
+    view.querySelectorAll<HTMLButtonElement>('app-add-to-cart button').forEach(button => button.click());
     await router.navigateByUrl('/products/' + mug.id);
     http.expectOne(endpoint + '/' + mug.id).flush(mug);
     fixture.detectChanges();
-    view.querySelector('button')!.click();
+    view.querySelector<HTMLButtonElement>('app-add-to-cart button')!.click();
     fixture.detectChanges();
     expect(view.querySelector('nav')?.textContent).toContain('Cart (3)');
     http.verify();
@@ -68,7 +68,7 @@ describe('Shopping cart', () => {
     const { fixture, router, http, view } = await openStore('/');
     http.expectOne(endpoint).flush([mug]);
     fixture.detectChanges();
-    view.querySelector('button')!.click();
+    view.querySelector<HTMLButtonElement>('app-add-to-cart button')!.click();
     await router.navigateByUrl('/cart');
     fixture.detectChanges();
     expect(view.textContent).toContain('Subtotal 2.35');

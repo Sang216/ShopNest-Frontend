@@ -32,7 +32,7 @@ describe('Storefront routes', () => {
     expect(view.textContent).toContain('Loading products');
     http.expectOne(endpoint).flush(null, { status: 503, statusText: 'Unavailable' });
     page.detectChanges();
-    view.querySelector('button')!.click();
+    view.querySelector<HTMLButtonElement>('[role=alert] + button')!.click();
     http.expectOne(endpoint).flush([]);
     page.detectChanges();
     expect(view.textContent).toContain('No products');

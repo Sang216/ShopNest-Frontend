@@ -2,13 +2,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { createActionGroup, createFeature, createReducer, emptyProps, on, props } from '@ngrx/store';
-import { catchError, map, of, switchMap } from 'rxjs';
-import { CatalogApi, Product } from './catalog-api';
+import { catchError, EMPTY, map, of, switchMap, timer } from 'rxjs';
+import { CatalogApi, PageInfo, Product, SearchCriteria } from './catalog-api';
 
 export const catalogActions = createActionGroup({
   source: 'Catalog',
   events: {
-    'Load list': emptyProps(), 'List loaded': props<{ products: Product[] }>(), 'List failed': emptyProps(),
+    'Search': props<{ criteria: SearchCriteria; page: number; submitted: boolean; debounce: boolean }>(),
+    'Pause search': emptyProps(),
+    'Load list': emptyProps(), 'List loaded': props<{ products: Product[]; page?: PageInfo }>(), 'List failed': emptyProps(),
     'Load detail': props<{ id: string }>(), 'Detail loaded': props<{ product: Product }>(),
     'Detail failed': props<{ missing: boolean }>(),
   },
@@ -16,20 +18,22 @@ export const catalogActions = createActionGroup({
 
 interface CatalogState {
   products: Product[];
+  page: PageInfo | null;
   listStatus: 'idle' | 'loading' | 'ready' | 'error';
   product: Product | null;
   detailStatus: 'idle' | 'loading' | 'ready' | 'error' | 'missing';
 }
 
 const initialState: CatalogState = {
-  products: [], listStatus: 'idle', product: null, detailStatus: 'idle',
+  products: [], page: null, listStatus: 'idle', product: null, detailStatus: 'idle',
 };
 
 export const catalogFeature = createFeature({
   name: 'catalog',
   reducer: createReducer(initialState,
-    on(catalogActions.loadList, state => ({ ...state, listStatus: 'loading' as const })),
-    on(catalogActions.listLoaded, (state, { products }) => ({ ...state, products, listStatus: 'ready' as const })),
+    on(catalogActions.pauseSearch, state => ({ ...state, page: null, listStatus: 'idle' as const })),
+    on(catalogActions.loadList, catalogActions.search, state => ({ ...state, page: null, listStatus: 'loading' as const })),
+    on(catalogActions.listLoaded, (state, { products, page }) => ({ ...state, products, page: page ?? null, listStatus: 'ready' as const })),
     on(catalogActions.listFailed, state => ({ ...state, listStatus: 'error' as const })),
     on(catalogActions.loadDetail, state => ({ ...state, product: null, detailStatus: 'loading' as const })),
     on(catalogActions.detailLoaded, (state, { product }) => ({ ...state, product, detailStatus: 'ready' as const })),
@@ -42,10 +46,19 @@ export const catalogFeature = createFeature({
 export const loadList = createEffect((
   actions = inject(Actions),
   api = inject(CatalogApi)) =>
-  actions.pipe(ofType(catalogActions.loadList), switchMap(() => api.list().pipe(
-    map(products => catalogActions.listLoaded({ products })),
-    catchError(() => of(catalogActions.listFailed())),
-  ))), { functional: true });
+  actions.pipe(
+    ofType(catalogActions.loadList, catalogActions.search, catalogActions.pauseSearch),
+    switchMap(action => {
+      if (action.type === catalogActions.pauseSearch.type) return EMPTY;
+      const result = action.type === catalogActions.loadList.type
+        ? api.list().pipe(map(products => catalogActions.listLoaded({ products })))
+        : (action.debounce ? timer(300) : of(0)).pipe(
+            switchMap(() => api.search(action.criteria, action.page, action.submitted)),
+            map(({ content, page }) => catalogActions.listLoaded({ products: content, page })),
+          );
+      return result.pipe(catchError(() => of(catalogActions.listFailed())));
+    }),
+  ), { functional: true });
 
 export const loadDetail = createEffect((
   actions = inject(Actions),
