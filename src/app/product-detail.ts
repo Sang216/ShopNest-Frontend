@@ -1,3 +1,4 @@
+import { ProductInsights } from './product-insights';
 import { AddToCart } from './add-to-cart';
 import { DecimalPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
@@ -9,7 +10,7 @@ import { ProductImage } from './product-image';
 
 @Component({
   selector: 'app-product-detail',
-  imports: [DecimalPipe, RouterLink, ProductImage, AddToCart],
+  imports: [DecimalPipe, RouterLink, ProductImage, AddToCart, ProductInsights],
   template: `
     <a class="return" routerLink="/">Back to catalog</a>
     @switch (status()) {
@@ -29,6 +30,7 @@ import { ProductImage } from './product-image';
               <p>{{ (item.price | number:'1.2-2') ?? 'Price unavailable' }}</p>
               <p>{{ item.description }}</p>
               <app-add-to-cart [product]="item" />
+              <app-product-insights [product]="item" />
             </div>
           </article>
         }

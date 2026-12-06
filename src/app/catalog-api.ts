@@ -10,6 +10,11 @@ export interface Product {
   imageUrl: string | null;
 }
 
+export interface MeaningHit {
+  name: string;
+  score: number | null;
+}
+
 export interface SearchCriteria {
   mode: 'text' | 'range';
   query: string;
@@ -50,6 +55,18 @@ export class CatalogApi {
     const fields = { query: query.trim(), ...(maxPrice ? { maxPrice: Number(maxPrice) } : {}), page, size, sortBy };
     const url = this.products + '/v1/search';
     return submitted ? this.http.post<ProductPage>(url, fields) : this.http.get<ProductPage>(url, { params: fields });
+  }
+
+  meaning(query: string) {
+    return this.http.get<MeaningHit[]>(this.products + '/v1/search/meaning', { params: { query } });
+  }
+
+  pitch(id: string) {
+    return this.http.get<{ id: string; message: string | null }>(this.products + '/' + encodeURIComponent(id) + '/pitch');
+  }
+
+  categoryAverage(name: string) {
+    return this.http.get<number | null>('/api/catalog/categories/' + encodeURIComponent(name));
   }
 
   get(id: string) {

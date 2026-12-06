@@ -59,10 +59,61 @@ describe('Storefront routes', () => {
     view.querySelector('button')!.click();
     http.expectOne(request).flush({ ...mug, imageUrl: '/unavailable.png' });
     page.detectChanges();
+    http.expectOne('/api/catalog/categories/Kitchen').flush(14);
     expect(view.textContent).toContain(mug.description);
     view.querySelector('img')!.dispatchEvent(new Event('error'));
     page.detectChanges();
     expect(view.textContent).toContain('Image unavailable');
+  });
+
+  it('isolates category and on-demand pitch failures and renders pitch as text', async () => {
+    const page = await RouterTestingHarness.create('/products/' + mug.id);
+    http.expectOne(endpoint + '/' + mug.id).flush({ ...mug, category: { id: 'unused', name: 'Hot Drinks' } });
+    page.detectChanges();
+    const view = page.routeNativeElement!;
+    const pitchUrl = endpoint + '/' + mug.id + '/pitch';
+    const categoryUrl = '/api/catalog/categories/Hot%20Drinks';
+    const click = (label: string) => {
+      Array.from(view.querySelectorAll('button')).find(button => button.textContent.trim() === label)!.click();
+      page.detectChanges();
+    };
+    async function render() {
+      await Promise.resolve();
+      await Promise.resolve();
+      page.detectChanges();
+    }
+    http.expectNone(pitchUrl);
+    http.expectOne(categoryUrl).flush(null, { status: 503, statusText: 'Unavailable' });
+    await render();
+    click('Show product pitch');
+    http.expectOne(pitchUrl).flush(null, { status: 503, statusText: 'Unavailable' });
+    await render();
+    expect(view.textContent).toContain('Try again');
+    click('Retry category average');
+    http.expectOne(categoryUrl).flush(0);
+    await render();
+    expect(view.textContent).toContain('Category average price: 0.00');
+    click('Show product pitch');
+    http.expectOne(pitchUrl).flush({ id: mug.id, message: '<b>Warm</b>' });
+    await render();
+    expect(view.textContent).toContain('<b>Warm</b>');
+    expect(view.querySelector('app-product-insights b')).toBeNull();
+  });
+
+  it('shows empty pitch and category responses independently', async () => {
+    const page = await RouterTestingHarness.create('/products/' + mug.id);
+    http.expectOne(endpoint + '/' + mug.id).flush(mug);
+    page.detectChanges();
+    http.expectOne('/api/catalog/categories/Kitchen').flush(null);
+    const view = page.routeNativeElement!;
+    view.querySelector<HTMLButtonElement>('app-product-insights button')!.click();
+    page.detectChanges();
+    http.expectOne(endpoint + '/' + mug.id + '/pitch').flush({ id: mug.id, message: '' });
+    await Promise.resolve();
+    await Promise.resolve();
+    page.detectChanges();
+    expect(view.textContent).toContain('Category average unavailable');
+    expect(view.textContent).toContain('Product pitch unavailable');
   });
 
   it('handles a missing product after navigating between detail URLs', async () => {
