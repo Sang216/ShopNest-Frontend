@@ -1,3 +1,4 @@
+import { StorefrontGuard } from './auth';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -21,7 +22,7 @@ describe('Catalog search form', () => {
     return Array.from(view.querySelectorAll('button')).find(item => item.textContent.trim() === label)!;
   }
   beforeEach(async () => {
-    TestBed.configureTestingModule({ providers: [...appConfig.providers, provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [...appConfig.providers, { provide: StorefrontGuard, useValue: { canActivate: () => true } }, provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
     harness = await RouterTestingHarness.create('/');
     http.expectOne(products).flush([]);

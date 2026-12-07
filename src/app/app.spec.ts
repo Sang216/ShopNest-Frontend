@@ -1,3 +1,4 @@
+import { StorefrontGuard } from './auth';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -13,7 +14,7 @@ const mug: Product = {
 describe('Storefront routes', () => {
   let http: HttpTestingController;
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [...appConfig.providers, provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [...appConfig.providers, { provide: StorefrontGuard, useValue: { canActivate: () => true } }, provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());

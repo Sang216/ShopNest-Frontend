@@ -2,8 +2,13 @@
 <header><div class="frame bar">
   <a class="brand" routerLink="/" aria-label="ShopNest home">ShopNest</a>
   <nav aria-label="Storefront">
+    @if (session.signedIn()) {
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" ariaCurrentWhenActive="page">Catalog</a>
     <a routerLink="/cart" routerLinkActive="active" ariaCurrentWhenActive="page">Cart ({{ count() }})</a>
+      <app-profile-menu />
+    } @else {
+      <a routerLink="/signin" routerLinkActive="active" ariaCurrentWhenActive="page">Sign in</a>
+    }
   </nav>
 </div></header>
 <main class="frame" id="content" tabindex="-1"><router-outlet /></main>

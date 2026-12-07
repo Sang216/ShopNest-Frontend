@@ -1,3 +1,4 @@
+import { AuthSession } from './auth';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -15,7 +16,7 @@ const bowl = { ...mug, id: 'ce1213fe-9cf8-4929-9b46-12ca1c877609', name: 'Bowl',
 const endpoint = '/api/catalog/products';
 
 async function openStore(path: string) {
-  TestBed.configureTestingModule({ providers: [...appConfig.providers, provideHttpClientTesting()] });
+  TestBed.configureTestingModule({ providers: [...appConfig.providers, { provide: AuthSession, useValue: { signedIn: () => true, token: () => null, displayName: () => 'Shopper' } }, provideHttpClientTesting()] });
   const fixture = TestBed.createComponent(App);
   fixture.detectChanges();
   const router = TestBed.inject(Router);
