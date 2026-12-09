@@ -41,7 +41,7 @@ describe('Account sessions', () => {
     return token;
   }
 
-  it.each(['/', '/cart', '/products/example'])('requires sign-in at %s', async path => {
+  it.each(['/', '/cart', '/manage', '/products/example'])('requires sign-in at %s', async path => {
     const page = await RouterTestingHarness.create(path);
     expect(TestBed.inject(Router).url).toBe('/signin');
     expect(page.routeNativeElement?.querySelector('a[href$="/start/google"]')).toBeTruthy();

@@ -8,6 +8,7 @@ import { CatalogApi, MeaningHit, PageInfo, Product, SearchCriteria } from './cat
 export const catalogActions = createActionGroup({
   source: 'Catalog',
   events: {
+    'Catalog changed': emptyProps(),
     'Search meaning': props<{ query: string }>(),
     'Meaning loaded': props<{ hits: MeaningHit[]; catalog?: Product[] }>(),
     'Search': props<{ criteria: SearchCriteria; page: number; submitted: boolean; debounce: boolean }>(),
@@ -44,6 +45,7 @@ function indexNames(products: Product[]) {
 export const catalogFeature = createFeature({
   name: 'catalog',
   reducer: createReducer(initialState,
+    on(catalogActions.catalogChanged, () => initialState),
     on(catalogActions.pauseSearch, state => ({ ...state, page: null, listStatus: 'idle' as const })),
     on(catalogActions.searchMeaning, catalogActions.loadList, catalogActions.search, state => ({ ...state, page: null, listStatus: 'loading' as const })),
     on(catalogActions.listLoaded, (state, { products, page }) => ({
@@ -88,7 +90,7 @@ export const loadList = createEffect((
 export const loadDetail = createEffect((
   actions = inject(Actions),
   api = inject(CatalogApi)) =>
-  actions.pipe(ofType(catalogActions.loadDetail), switchMap(({ id }) => api.get(id).pipe(
+  actions.pipe(ofType(catalogActions.loadDetail, catalogActions.catalogChanged), switchMap(action => action.type === catalogActions.catalogChanged.type ? EMPTY : api.get(action.id).pipe(
     map(product => catalogActions.detailLoaded({ product })),
     catchError((error: HttpErrorResponse) => of(catalogActions.detailFailed({ missing: error.status === 404 }))),
   ))), { functional: true });

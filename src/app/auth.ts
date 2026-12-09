@@ -7,7 +7,7 @@ export interface Account { id: number; email: string | null; role: string }
 interface Credentials { email: string; password: string }
 const auth = '/api/auth';
 export const needsSession = new HttpContextToken(() => false);
-const protectedRequest = () => ({ context: new HttpContext().set(needsSession, true) });
+export const protectedRequest = () => ({ context: new HttpContext().set(needsSession, true) });
 
 @Injectable({ providedIn: 'root' })
 export class AuthSession {
@@ -18,6 +18,8 @@ export class AuthSession {
   readonly displayName = this.name.asReadonly();
   readonly token = this.currentToken.asReadonly();
   readonly signedIn = computed(() => !!this.token());
+  private readonly isAdmin = signal(false);
+  readonly admin = this.isAdmin.asReadonly();
   private expiryTimer?: ReturnType<typeof setTimeout>;
 
   signup(credentials: Credentials) {
@@ -48,8 +50,10 @@ export class AuthSession {
   }
 
   account() {
+    const token = this.token();
     return this.http.get<Pick<Account, 'email' | 'role'>>(auth + '/auth/validateToken', protectedRequest()).pipe(
       switchMap(() => this.http.get<Account>(auth + '/user/me', protectedRequest())),
+      tap(account => { if (token === this.token()) this.isAdmin.set(account.role === 'ADMIN'); }),
     );
   }
 
@@ -66,6 +70,7 @@ export class AuthSession {
 
   private clear() {
     clearTimeout(this.expiryTimer);
+    this.isAdmin.set(false);
     this.name.set('');
     this.currentToken.set(null);
   }

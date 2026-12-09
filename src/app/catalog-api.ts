@@ -1,3 +1,4 @@
+import { protectedRequest } from './auth';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
@@ -9,6 +10,8 @@ export interface Product {
   category: { id?: string | null; name: string; description: string | null } | null;
   imageUrl: string | null;
 }
+
+export type ProductWrite = Partial<Omit<Product, 'id'>>;
 
 export interface MeaningHit {
   name: string;
@@ -40,6 +43,18 @@ interface ProductPage {
 export class CatalogApi {
   private readonly http = inject(HttpClient);
   private readonly products = '/api/catalog/products';
+
+  create(body: ProductWrite) {
+    return this.http.post<Product>(this.products, body, protectedRequest());
+  }
+
+  update(id: string, body: ProductWrite, method: 'PUT' | 'PATCH') {
+    return this.http.request<Product>(method, this.products + '/' + encodeURIComponent(id), { ...protectedRequest(), body });
+  }
+
+  remove(id: string) {
+    return this.http.delete<void>(this.products + '/' + encodeURIComponent(id), protectedRequest());
+  }
 
   list() {
     return this.http.get<Product[]>(this.products);

@@ -1,9 +1,11 @@
+import { RouterLink } from '@angular/router';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { AuthSession } from './auth';
 
 @Component({
   selector: 'app-profile-menu',
+  imports: [RouterLink],
   host: {
     '(document:click)': 'outside($event)',
     '(keydown.escape)': 'close(true)',
@@ -28,6 +30,7 @@ import { AuthSession } from './auth';
             <dl>@if (user.email) { <dt>Email</dt><dd>{{ user.email }}</dd> }<dt>Role</dt><dd>{{ user.role }}</dd></dl>
           }
         }
+        <a routerLink="/manage" (click)="close()">Manage catalog</a>
         <button type="button" (click)="session.signOut()">Sign out</button>
       </div>
     }
@@ -39,8 +42,8 @@ import { AuthSession } from './auth';
     .trigger span { max-width: clamp(3rem, 12vw, 10rem); overflow: hidden; text-overflow: ellipsis; }
     .panel { position: absolute; right: 0; top: 100%; z-index: 2; background: #faf8f2; border: 1px solid #c7cbbd;
       padding: .5rem; width: min(16rem, 85vw); box-shadow: 0 .4rem 1rem #233b311a; }
-    .panel button { display: block; width: 100%; text-align: left; }
-    .panel button:hover { background: #e9e6dc; }
+    .panel :is(button, a) { display: block; width: 100%; padding: .5rem 1rem; text-align: start; font: inherit; text-decoration: none; }
+    .panel :is(button, a):hover { background: #e9e6dc; }
     dl { padding-inline: .8rem; overflow-wrap: anywhere; } dd { margin: 0 0 .5rem; }
   `],
 })
