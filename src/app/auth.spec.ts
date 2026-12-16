@@ -125,6 +125,27 @@ describe('Account sessions', () => {
     http.expectNone(prefix + '/user/me');
   });
 
+  it('renews while the shopper interacts, then signs out five minutes after the last input', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2025-01-01T00:00:00Z'));
+      const makeToken = () => 'test.' + btoa(JSON.stringify({ exp: Date.now() / 1000 + 300 })) + '.test';
+      session.login(credentials).subscribe();
+      http.expectOne(prefix + '/auth/login').flush({ token: makeToken() });
+      vi.advanceTimersByTime(180_000);
+      document.dispatchEvent(new Event('keydown'));
+      vi.advanceTimersByTime(60_000);
+      const renew = http.expectOne({ method: 'POST', url: prefix + '/user/renew' });
+      expect(renew.request.headers.get('Authorization')).toBe('Bearer ' + session.token());
+      renew.flush({ token: makeToken() });
+      vi.advanceTimersByTime(239_999);
+      expect(session.signedIn()).toBe(true);
+      vi.advanceTimersByTime(1);
+      expect(session.signedIn()).toBe(false);
+      http.expectNone(prefix + '/user/renew');
+    } finally { vi.useRealTimers(); }
+  });
+
   it('sends a bearer only for opted-in requests to the configured proxy paths', () => {
     const token = login();
     const client = TestBed.inject(HttpClient);
