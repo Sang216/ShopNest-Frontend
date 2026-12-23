@@ -165,7 +165,7 @@ export class StorefrontGuard {
 export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
   if (!request.context.get(needsSession)) return next(request);
   const url = new URL(request.url, location.origin);
-  if (url.origin !== location.origin || !/^\/api\/(auth|catalog)\//.test(url.pathname)) return next(request);
+  if (url.origin !== location.origin || !/^\/api\/(auth|catalog|assistant)\//.test(url.pathname)) return next(request);
   const session = inject(AuthSession);
   const token = session.token();
   if (!token) return next(request);

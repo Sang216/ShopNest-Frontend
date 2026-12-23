@@ -1,3 +1,4 @@
+import { AssistantChat } from './assistant-chat';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SearchCriteria } from './catalog-api';
@@ -11,7 +12,7 @@ import { ProductImage } from './product-image';
 
 @Component({
   selector: 'app-catalog',
-  imports: [ReactiveFormsModule, NgTemplateOutlet, DecimalPipe, RouterLink, ProductImage, AddToCart],
+  imports: [AssistantChat, ReactiveFormsModule, NgTemplateOutlet, DecimalPipe, RouterLink, ProductImage, AddToCart],
   styles: [`
     form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1.25rem; }
     label { display: grid; gap: .25rem; }
@@ -21,6 +22,7 @@ import { ProductImage } from './product-image';
   `],
   template: `
     <h1>Catalog</h1>
+    <app-assistant-chat />
     <form [formGroup]="form" (ngSubmit)="search(true)" aria-label="Catalog search">
       <label>Browse by
         <select formControlName="mode"><option value="text">Text search</option><option value="range">Price range</option><option value="meaning">Search by meaning</option></select>
